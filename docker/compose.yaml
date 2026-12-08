@@ -1,0 +1,16 @@
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ..:/work
+      - cc-livive-cargo:/cargo
+      - cc-livive-target:/work/target
+    working_dir: /work
+    environment:
+      CARGO_HOME: /cargo
+
+volumes:
+  cc-livive-cargo:
+  cc-livive-target:
