@@ -1,37 +1,97 @@
-[![livive.net](docs/assets/livive-banner.png)](https://www.livive.net/)
+<p align="center">
+  <a href="https://www.livive.net/">
+    <img src="docs/assets/livive-banner.png" alt="Livive — interactive portfolio of games, AI/ML, vision, language, and dev tools" width="100%">
+  </a>
+</p>
 
 # cc-livive-net
 
-A deterministic, `no_std` 3×3×3 **colour cube** environment for reinforcement learning and solver research: an 18-action state machine, cubie and facelet encodings, seeded uniform scrambles, canonical action masks, and two solvers (Thistlethwaite and Kociemba). The core is dependency-free and shared by the native library, the CLI, and the WASM browser demo.
+A deterministic, `no_std` 3×3×3 **colour-cube environment** for reinforcement
+learning and solver research — 18 face turns, 324-float observations, canonical
+action masks, and two replay-verified solvers, all shared with a Rust-to-WASM
+browser demo.
 
-[![cc.livive.net demo](docs/assets/demos/latest/demo.gif)](https://cc.livive.net/)
+[![CI](https://github.com/jpeckenpaugh/cc-livive-net/actions/workflows/ci.yml/badge.svg)](https://github.com/jpeckenpaugh/cc-livive-net/actions/workflows/ci.yml)
+[![Pages](https://github.com/jpeckenpaugh/cc-livive-net/actions/workflows/pages.yml/badge.svg)](https://cc.livive.net/)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-## Quick Start
+**▶ [Scramble, solve, and inspect in the browser](https://cc.livive.net/)** —
+apply moves, run Thistlethwaite in WebAssembly, replay the solution, and read the
+build-provenance panel.
+
+<p align="center">
+  <a href="https://cc.livive.net/">
+    <img src="docs/assets/demos/latest/demo.gif" alt="Browser demo: scramble a colour cube, solve it with Thistlethwaite in WebAssembly, and inspect the replay and provenance panel" width="100%">
+  </a>
+</p>
+<p align="center"><sub>Browser demo · <a href="https://cc.livive.net/">Play live</a> · <a href="https://www.livive.net/p/cc-livive-net/">Livive project page</a></sub></p>
+
+## What it is
+
+- **Deterministic engine.** Same `(seed, actions)` → same cube. Seeded uniform
+  scrambles use a private SplitMix64 stream that is byte-identical on native and
+  Wasm.
+- **`no_std`, allocation-free core.** Zero dependencies, cubie and facelet
+  encodings, and an 18-action face-major API (`U R F D L B`, quarter/half turns).
+- **Agent-shaped RL surface.** A 324-float one-hot observation, unrestricted and
+  canonical action masks, episode helpers, and a documented reward contract.
+- **Two verified solvers.** Thistlethwaite always solves within 45 moves (worst
+  measured 41); Kociemba two-phase typically returns 16–22. Every solution is
+  replayed on a copy before it is returned.
+- **One implementation, three front ends.** The native library, CLI, and browser
+  demo share the same Rust core; the WASM build is reproducible and ships a
+  provenance panel.
+
+## Quick start
+
+Docker is the supported build environment; no native Rust toolchain is needed.
 
 ```sh
-./scripts/docker.sh build          # build the pinned dev image
-./scripts/gen-tables.sh            # generate solver tables
-./scripts/check.sh                 # fmt, clippy, no_std, tests, wasm, node smoke
+./scripts/docker.sh build      # build the pinned Rust/Node/wasm-pack image
+./scripts/gen-tables.sh        # generate solver tables into tables/ (gitignored)
+./scripts/check.sh             # fmt, clippy, no_std, tests, both WASM builds, Node smoke
 ```
 
-Or run locally with Cargo:
+Run the CLI:
 
 ```sh
-cargo test
-cargo run --release -p color-cube-cli -- solve --seed 42
+./scripts/docker.sh cargo run --release -p color-cube-cli -- solve --seed 42
+./scripts/docker.sh cargo run --release -p color-cube-cli -- solve --seed 42 --solver kociemba
+```
+
+Preview the browser demo locally after `check.sh` has built `web/pkg`:
+
+```sh
+node scripts/serve.mjs web
 ```
 
 ## Documentation
 
-- [Architecture & Usage](docs/ARCHITECTURE.md) — Workspace layout, Rust API, CLI, build/CI commands, and provenance
-- [Solvers](docs/SOLVERS.md) — Thistlethwaite and Kociemba phases, table sizes, and benchmarks
-- [Reinforcement Learning](docs/RL.md) — Action space, 324-float observation, masks, and reward contract
-- [Provenance](docs/PROVENANCE.md) — Reproducible WASM build claims and pin-update checklist
-- [Decisions](docs/DECISIONS.md) — Numbered architectural decisions and deviations from [concept.md](concept.md)
+| Doc | Contents |
+| --- | --- |
+| [Architecture & Usage](docs/ARCHITECTURE.md) | workspace layout, Rust API, CLI, build/CI commands |
+| [Solvers](docs/SOLVERS.md) | Thistlethwaite and Kociemba phases, table sizes, benchmarks |
+| [Reinforcement Learning](docs/RL.md) | action space, 324-float observation, masks, reward contract |
+| [Provenance](docs/PROVENANCE.md) | reproducible WASM claim, pins, verification checklist |
+| [Decisions](docs/DECISIONS.md) | numbered architectural decisions and concept deviations |
+| [Status](docs/STATUS.md) | milestone ledger and verification gate log |
+
+## Project layout
+
+```
+crates/     core (no_std), solver, CLI, and wasm-bindgen wrapper
+web/        static browser demo (Rust/WASM, no second JS cube engine)
+scripts/    Docker wrapper, gates, table generation, smoke, provenance
+docs/       architecture, solver/RL notes, decisions, status
+docker/     pinned dev image
+tables/     generated solver tables (gitignored)
+concept.md  authoritative technical brief
+```
 
 ## License
 
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) at your option.
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) at your
+option.
 
 -----
 
