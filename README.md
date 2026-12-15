@@ -14,7 +14,6 @@ and replay-verified Thistlethwaite, Kociemba, and optimal solvers, all shared
 with a Rust-to-WASM browser demo.
 
 [![CI](https://github.com/jpeckenpaugh/cc-livive-net/actions/workflows/ci.yml/badge.svg)](https://github.com/jpeckenpaugh/cc-livive-net/actions/workflows/ci.yml)
-[![Pages](https://github.com/jpeckenpaugh/cc-livive-net/actions/workflows/pages.yml/badge.svg)](https://cc.livive.net/)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
 **▶ [Scramble, solve, and inspect in the browser](https://cc.livive.net/)** —
