@@ -4,6 +4,7 @@ members = [
     "crates/color-cube-solver",
     "crates/color-cube-cli",
     "crates/color-cube-wasm",
+    "crates/color-cube-rl",
 ]
 resolver = "2"
 

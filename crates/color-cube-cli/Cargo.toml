@@ -14,6 +14,6 @@ color-cube = { path = "../color-cube" }
 color-cube-solver = { path = "../color-cube-solver" }
 
 [features]
-default = []
-# Passthrough for the optional optimal oracle (M6).
+default = ["optimal"]
+# Passthrough for the optional optimal oracle (M6), enabled by default for the CLI.
 optimal = ["color-cube-solver/optimal"]

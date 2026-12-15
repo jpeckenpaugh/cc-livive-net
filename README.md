@@ -6,10 +6,12 @@
 
 # cc-livive-net
 
-A deterministic, `no_std` 3×3×3 **colour-cube environment** for reinforcement
-learning and solver research — 18 face turns, 324-float observations, canonical
-action masks, and two replay-verified solvers, all shared with a Rust-to-WASM
-browser demo.
+A deterministic, `#![no_std]` 3×3×3 **colour-cube Reinforcement Learning
+environment, pure-Rust policy-training suite, and group-theoretic solver
+benchmark** — 18 face turns, 324-float one-hot observations, canonical action
+masks, a zero-dependency MLP policy/value trainer with a committed checkpoint,
+and replay-verified Thistlethwaite, Kociemba, and optimal solvers, all shared
+with a Rust-to-WASM browser demo.
 
 [![CI](https://github.com/jpeckenpaugh/cc-livive-net/actions/workflows/ci.yml/badge.svg)](https://github.com/jpeckenpaugh/cc-livive-net/actions/workflows/ci.yml)
 [![Pages](https://github.com/jpeckenpaugh/cc-livive-net/actions/workflows/pages.yml/badge.svg)](https://cc.livive.net/)
@@ -18,6 +20,19 @@ browser demo.
 **▶ [Scramble, solve, and inspect in the browser](https://cc.livive.net/)** —
 apply moves, run Thistlethwaite in WebAssembly, replay the solution, and read the
 build-provenance panel.
+
+## Architecture & Code Evidence Map
+
+| Component | Source / Artifact | Role |
+| --- | --- | --- |
+| Core `#![no_std]` RL Environment | [crates/color-cube/src/lib.rs](crates/color-cube/src/lib.rs) | 3×3×3 cubie state machine, 324-float one-hot observation, 18-action canonical masks |
+| Pure-Rust Policy/Value Trainer | [crates/color-cube-rl/src/lib.rs](crates/color-cube-rl/src/lib.rs) | 2-layer MLP (`PolicyValueNet`), masked softmax, backprop, Adam optimizer, curriculum training loop |
+| RL Training CLI | [crates/color-cube-rl/src/bin/train.rs](crates/color-cube-rl/src/bin/train.rs) | Deterministic curriculum trainer & random-walk benchmark (`--smoke` for fast CI verification) |
+| Committed Policy Checkpoint | [models/cube_policy.json](models/cube_policy.json) | Trained 48-hidden-unit policy/value weights with seed and loss provenance |
+| Policy Rollout & Determinism Tests | [crates/color-cube-rl/tests/policy_rollout.rs](crates/color-cube-rl/tests/policy_rollout.rs) | Verifies checkpoint solve rates (100% d=1, 90% d=2, 76% d=3) and bit-exact training determinism |
+| Group-Theoretic Solvers | [crates/color-cube-solver/src/lib.rs](crates/color-cube-solver/src/lib.rs) | Replay-verified Thistlethwaite, Kociemba two-phase, and optimal IDA* oracle |
+| Canonical RL & Solver Config | [config/default.toml](config/default.toml) | Default solver limits, RL reward contract, and curriculum training hyperparameters |
+| Automated CI & Reproducible Build | [.github/workflows/ci.yml](.github/workflows/ci.yml) · [docker/Dockerfile](docker/Dockerfile) | Runs `cargo test --workspace --all-features`, RL smoke test, WASM builds, and provenance checks |
 
 <p align="center">
   <a href="https://cc.livive.net/">

@@ -1,0 +1,13 @@
+[package]
+name = "color-cube-rl"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Deterministic pure-Rust RL policy/value trainer and checkpoint evaluator for color-cube"
+
+[lints]
+workspace = true
+
+[dependencies]
+color-cube = { path = "../color-cube" }

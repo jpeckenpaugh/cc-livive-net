@@ -42,6 +42,10 @@ jobs:
           fi
       - name: fmt, clippy, no_std, tests
         run: ./scripts/docker.sh check
+      - name: Run full workspace test suite
+        run: ./scripts/docker.sh cargo test --workspace --all-features
+      - name: RL policy training smoke test
+        run: ./scripts/docker.sh cargo run --release -p color-cube-rl --bin train -- --smoke
 
   wasm:
     runs-on: ubuntu-latest
